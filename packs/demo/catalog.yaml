@@ -1,0 +1,26 @@
+# The editable lists (Admin → Lists). Entries are only ever added by a pack, never removed.
+- key: domain_groups
+  name: { el: "Ομάδες domain", en: "Domain groups" }
+  items:
+    - Domain Users
+    - { name: Domain Admins, description: "Full control of the domain" }
+    - { name: Quality, description: '\\files\Quality' }
+    - { name: Finance, description: '\\files\Finance' }
+- key: vpn
+  name: { el: "VPN", en: "VPN" }
+  items: [VPN]
+- key: licenses
+  name: { el: "Άδειες Microsoft 365", en: "Microsoft 365 licences" }
+  items: [Business Basic, Business Premium, Exchange Online (Plan 2)]
+- key: folders
+  name: { el: "Φάκελοι fileserver", en: "Fileserver folders" }
+  items: ['\\files\Common', '\\files\Quality', '\\files\Finance']
+- key: erp_roles
+  name: { el: "Ρόλοι ERP", en: "ERP roles" }
+  items: [Basic user, Warehouse, Accounting]
+- key: admin_rights
+  name: { el: "Δικαιώματα διαχειριστή", en: "Admin rights" }
+  items: [Local administrator, Server administrator]
+- key: applications
+  name: { el: "Εφαρμογές", en: "Applications" }
+  items: [Warehouse system, Helpdesk, CCTV viewer]

@@ -1,0 +1,7 @@
+# Sites with their doors, then groups of doors. Group entries are door names from above.
+sites:
+  - name: Headquarters
+    doors: [Main entrance, Server room]
+groups:
+  - name: Offices
+    doors: [Main entrance]

@@ -1,0 +1,6 @@
+- { key: production, name: { el: "Παραγωγή", en: "Production" }, color: "#EA580C" }
+- { key: logistics, name: { el: "Logistics", en: "Logistics" }, color: "#0891B2" }
+- { key: it, name: { el: "Πληροφορική", en: "IT" }, color: "#2563EB" }
+- { key: procurement, name: { el: "Προμήθειες", en: "Procurement" }, color: "#CA8A04" }
+- { key: hr, name: { el: "Ανθρώπινοι Πόροι", en: "HR" }, color: "#DB2777" }
+- { key: management, name: { el: "Διοίκηση", en: "Management" }, color: "#7C3AED" }

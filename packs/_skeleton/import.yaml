@@ -1,0 +1,19 @@
+# Optional: how to read the Excel file you kept by hand (Admin → Import). Delete what you do not need.
+sheet: null                     # sheet name; null = the first sheet
+columns:                        # our field: your column header
+  number: "#"                   # a "-" here marks an account that is not a person
+  name: "Name"
+  department: "Department"
+  username: "Username"
+  email: "Email"
+  card: "Card number"
+  doors: "Doors"                # sites, groups or doors, separated by commas
+  started_on: "Registered"
+  left_on: "Left"
+lists:                          # your column header: list key from catalog.yaml
+  "Domain groups": domain_groups
+  "Applications": applications
+flags:                          # a Yes/No column that gives one entry
+  "VPN access": { category: vpn, item: VPN }
+aliases:                        # a spelling in your file: the door it means
+  "Srv room": "Server room"

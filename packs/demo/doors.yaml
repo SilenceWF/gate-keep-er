@@ -1,0 +1,11 @@
+# The three door lists (Admin → Doors). A group names doors by their name.
+sites:
+  - name: Headquarters
+    doors: [Main entrance, Side entrance, Office wing, Production floor, Server room, Spice store]
+  - name: Distribution centre
+    doors: [Gate, Warehouse]
+groups:
+  - name: Offices
+    doors: [Main entrance, Office wing]
+  - name: Production
+    doors: [Side entrance, Production floor, Spice store]

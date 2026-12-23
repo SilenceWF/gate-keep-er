@@ -1,0 +1,27 @@
+# Company pack manifest. Copy this folder, rename it, fill it in, then run:
+#   php artisan pack:install packs/<your-folder>
+# See docs/PACK_GUIDE.md. Keep your pack private: packs/* is git-ignored here.
+format: 1
+slug: my-company            # short id, lowercase, no spaces
+version: "1.0"
+
+company:
+  name: My Company
+  legal_name: My Company S.A.
+  letterhead: |             # printed on documents
+    My Company S.A.
+    Street, postcode, town
+    contact@example.com
+  contact_email: it@example.com
+  # privacy_contact: dpo@example.com
+
+locales: [el, en]
+default_locale: el
+timezone: Europe/Athens
+
+branding:
+  logo: branding/logo.svg   # svg or png; emails show only png/jpg
+  font: commissioner
+
+review_months: 6                   # how often the access review is due
+# retention: { record_years: 5 }   # see docs/PRIVACY.md
