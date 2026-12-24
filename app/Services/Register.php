@@ -71,7 +71,8 @@ class Register
         DB::transaction(function () use ($keep, $drop) {
             $held = $this->held($keep);
             $twice = $drop->activeGrants()->get()->filter(fn (Grant $g) => in_array($g->type.':'.$g->target_id, $held, true));
-            $twice->each->delete(); // the same thing recorded on both entries is one holding
+            // The same thing recorded on both entries is one holding. The double is closed, not deleted: review decisions hang on it.
+            $twice->each->update(['revoked_on' => today_local()]);
             $moved = [
                 'grants' => $drop->grants()->update(['person_id' => $keep->id]),
                 'requests' => $drop->requests()->update(['person_id' => $keep->id]),
