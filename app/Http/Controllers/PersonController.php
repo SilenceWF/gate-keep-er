@@ -51,6 +51,11 @@ class PersonController extends Controller
             'past' => $grants->whereNotNull('revoked_on'),
             'doors' => $register->doors($grants->whereNull('revoked_on')),
             'requests' => $person->requests()->with(['lines', 'requester'])->latest('id')->get(),
+            // Entries with the same name first: they are the likely duplicates.
+            'others' => $request->user()->isAdmin()
+                ? Person::whereKeyNot($person->id)->whereNull('anonymised_at')->with('department')->orderBy('name')->get()
+                    ->sortBy(fn ($p) => $p->name !== $person->name)->values()
+                : collect(),
             'log' => $request->user()->seesEverything()
                 ? AuditLog::with('actor')->where('subject_type', 'person')->where('subject_id', $person->id)->latest('id')->limit(50)->get() : collect(),
         ]);
@@ -85,6 +90,15 @@ class PersonController extends Controller
         }
 
         return redirect()->route('register.show', $person)->with('status', __('ui.saved'));
+    }
+
+    /** The entry being looked at stays; the chosen one is folded into it. */
+    public function merge(Request $request, Person $person, Register $register)
+    {
+        $data = $request->validate(['other' => 'required|exists:people,id']);
+        $register->merge($person, Person::findOrFail($data['other']));
+
+        return redirect()->route('register.show', $person)->with('status', __('ui.merge.done'));
     }
 
     /** Someone leaves: everything they hold becomes a task for IT. */

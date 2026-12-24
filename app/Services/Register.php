@@ -7,9 +7,12 @@ use App\Models\Door;
 use App\Models\DoorGroup;
 use App\Models\Grant;
 use App\Models\Person;
+use App\Models\ReviewItem;
 use App\Models\Site;
 use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Who holds what. Grants are of four types: a list entry ("item"), a single door, a door group
@@ -47,6 +50,44 @@ class Register
         if ($department) {
             Person::where('user_id', $user->id)->update(['department_id' => $department->id]);
         }
+    }
+
+    /**
+     * The same person entered twice: everything recorded on $drop moves to $keep, which also takes the details
+     * it was missing, and $drop is deleted. Two accounts or two different cards are refused.
+     */
+    public function merge(Person $keep, Person $drop): void
+    {
+        $refuse = match (true) {
+            $keep->id === $drop->id => 'same',
+            $keep->user_id && $drop->user_id => 'two_accounts',
+            filled($keep->card_number) && filled($drop->card_number) && $keep->card_number !== $drop->card_number => 'two_cards',
+            default => null,
+        };
+        if ($refuse) {
+            throw ValidationException::withMessages(['merge' => __('ui.merge.'.$refuse)]);
+        }
+
+        DB::transaction(function () use ($keep, $drop) {
+            $held = $this->held($keep);
+            $twice = $drop->activeGrants()->get()->filter(fn (Grant $g) => in_array($g->type.':'.$g->target_id, $held, true));
+            $twice->each->delete(); // the same thing recorded on both entries is one holding
+            $moved = [
+                'grants' => $drop->grants()->update(['person_id' => $keep->id]),
+                'requests' => $drop->requests()->update(['person_id' => $keep->id]),
+            ];
+            ReviewItem::where('person_id', $drop->id)->update(['person_id' => $keep->id]);
+
+            $fill = [];
+            foreach (['user_id', 'department_id', 'email', 'username', 'job_title', 'card_number', 'started_on', 'notes'] as $field) {
+                if (blank($keep->$field) && filled($drop->$field)) {
+                    $fill[$field] = $drop->$field;
+                }
+            }
+            $drop->delete();
+            $keep->update($fill);
+            Audit::log('person.merged', $keep, ['removed_entry' => $drop->id, 'filled' => array_keys($fill), 'same_twice' => $twice->count()] + $moved);
+        });
     }
 
     /** @return array<int, array{key: string, name: array, icon: ?string}> the lists, in order */
