@@ -24,6 +24,8 @@ class ImportController extends Controller
         if ($missing = [...$system->missingFor('zip'), ...$system->missingFor('excel')]) {
             return back()->withErrors(['file' => __('admin.system.missing', ['ext' => implode(', ', $missing)])]);
         }
+        // A preview that crashed or was never applied leaves its file behind.
+        Storage::disk('local')->deleteDirectory('imports');
         $token = Str::random(40);
         $request->file('file')->storeAs('imports', $token.'.xlsx', 'local');
 

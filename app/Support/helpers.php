@@ -79,12 +79,13 @@ if (! function_exists('icon_svg')) {
 }
 
 if (! function_exists('upper')) {
-    /** Uppercase that follows Greek typography (capitals carry no accent marks). For PDFs, where CSS text-transform gets this wrong. */
+    /** Uppercase that follows Greek typography: capitals carry no accent marks (the diaeresis stays). Latin accents are kept. */
     function upper(?string $text): string
     {
-        $text = mb_strtoupper((string) $text);
+        $text = Normalizer::normalize(mb_strtoupper((string) $text), Normalizer::FORM_D);
+        $text = preg_replace('/(\p{Greek}\x{0308}?)[\x{0300}\x{0301}\x{0313}\x{0314}\x{0342}]+/u', '$1', (string) $text);
 
-        return strtr($text, ['Ά' => 'Α', 'Έ' => 'Ε', 'Ή' => 'Η', 'Ί' => 'Ι', 'Ό' => 'Ο', 'Ύ' => 'Υ', 'Ώ' => 'Ω', 'ΐ' => 'Ϊ', 'ΰ' => 'Ϋ']);
+        return (string) Normalizer::normalize((string) $text, Normalizer::FORM_C);
     }
 }
 

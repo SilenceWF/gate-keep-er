@@ -26,7 +26,7 @@ class PersonController extends Controller
 
         return view('register.index', [
             'people' => Person::query()->visibleTo($user)->with(['department', 'user'])->withCount('activeGrants')
-                ->when($q !== '', fn ($p) => $p->where(fn ($p) => $p->where('name', 'like', "%$q%")->orWhere('username', 'like', "%$q%")->orWhere('card_number', 'like', "%$q%")))
+                ->when($q !== '', fn ($p) => $p->where(fn ($p) => $p->where('name', 'like', '%'.Person::normaliseName($q).'%')->orWhere('username', 'like', "%$q%")->orWhere('card_number', 'like', "%$q%")))
                 ->when(is_numeric($request->query('department')), fn ($p) => $p->where('department_id', $request->query('department')))
                 ->when(in_array($request->query('kind'), Person::KINDS, true), fn ($p) => $p->where('kind', $request->query('kind')))
                 ->when(preg_match('/^(item|door|group|site):(\d+)$/', $holds, $m), fn ($p) => $p->whereHas('activeGrants', fn ($g) => $g->where('type', $m[1])->where('target_id', $m[2])))

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Services\Register;
 use Illuminate\Contracts\Translation\HasLocalePreference;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -37,6 +38,11 @@ class User extends Authenticatable implements HasLocalePreference
             'deactivated_at' => 'datetime',
             'anonymised_at' => 'datetime',
         ];
+    }
+
+    protected function name(): Attribute
+    {
+        return Attribute::set(fn (?string $value) => Person::normaliseName((string) $value));
     }
 
     public function departments(): BelongsToMany

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Department;
+use App\Models\Person;
 use App\Models\User;
 use App\Services\Audit;
 use App\Services\Register;
@@ -20,7 +21,7 @@ class UserController extends Controller
 
         return view('admin.users', [
             'users' => User::query()->with('departments')
-                ->when($q !== '', fn ($u) => $u->where(fn ($u) => $u->where('name', 'like', "%$q%")->orWhere('email', 'like', "%$q%")))
+                ->when($q !== '', fn ($u) => $u->where(fn ($u) => $u->where('name', 'like', '%'.Person::normaliseName($q).'%')->orWhere('email', 'like', "%$q%")))
                 ->when(is_numeric($department), fn ($u) => $u->whereHas('departments', fn ($d) => $d->where('departments.id', $department)))
                 ->when($department === 'none', fn ($u) => $u->whereDoesntHave('departments'))
                 ->when(! $request->boolean('inactive'), fn ($u) => $u->where('is_active', true))

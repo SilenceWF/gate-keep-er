@@ -11,6 +11,7 @@ use App\Models\Site;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 use RuntimeException;
@@ -22,6 +23,8 @@ use RuntimeException;
  */
 class RegisterImport
 {
+    private const MAX_COLUMNS = 100;
+
     public const DEFAULTS = [
         'sheet' => null,
         'columns' => [
@@ -86,7 +89,7 @@ class RegisterImport
             $get = fn (string $field) => $this->clean($cells[$header[$this->norm((string) $config['columns'][$field])] ?? -1] ?? null, $config);
             $username = $get('username');
             $email = mb_strtolower((string) $get('email')) ?: (str_contains((string) $username, '@') ? mb_strtolower($username) : null);
-            $name = $get('name') ?: $username;
+            $name = Person::normaliseName((string) ($get('name') ?: $username));
             if (! $name) {
                 $report['skipped'][] = $line;
 
@@ -152,9 +155,16 @@ class RegisterImport
     /** @return array{0: array<string, int>, 1: array<int, array>, 2: array<int, array>} header name => column, rows by line number, the sheet unformatted */
     private function table(string $path, array $config): array
     {
-        $book = IOFactory::load($path);
-        $sheet = ($config['sheet'] ? $book->getSheetByName($config['sheet']) : null) ?? $book->getSheet(0);
-        $table = $sheet->toArray(null, true, true, false);
+        // Only the one sheet and only cells with something in them: a sheet formatted out to its last column
+        // (XFD) would otherwise take hundreds of megabytes.
+        $reader = IOFactory::createReaderForFile($path);
+        $reader->setReadEmptyCells(false);
+        $names = $reader->listWorksheetNames($path);
+        $reader->setLoadSheetsOnly([in_array($config['sheet'], $names, true) ? $config['sheet'] : $names[0]]);
+        $sheet = $reader->load($path)->getSheet(0);
+        $columns = min(Coordinate::columnIndexFromString($sheet->getHighestDataColumn()), self::MAX_COLUMNS);
+        $range = 'A1:'.Coordinate::stringFromColumnIndex($columns).$sheet->getHighestDataRow();
+        $table = $sheet->rangeToArray($range, null, true, true, false);
         $wanted = $this->norm((string) $config['columns']['name']);
         foreach (array_slice($table, 0, 10, true) as $i => $cells) {
             $names = array_map(fn ($c) => $this->norm((string) $c), $cells);
@@ -172,7 +182,7 @@ class RegisterImport
                     }
                 }
 
-                return [$header, $rows, $sheet->toArray(null, true, false, false)];
+                return [$header, $rows, $sheet->rangeToArray($range, null, true, false, false)];
             }
         }
 

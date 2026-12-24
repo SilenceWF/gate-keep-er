@@ -80,6 +80,14 @@ class PagesTest extends TestCase
     public function test_a_new_account_gets_a_place_in_the_register(): void
     {
         $user = User::create(['name' => 'Fresh Start', 'email' => 'fresh@helios-foods.example', 'role' => 'member', 'is_active' => true]);
-        $this->assertSame('Fresh Start', $user->person->name);
+        $this->assertSame('FRESH START', $user->person->name);
+    }
+
+    public function test_names_are_kept_in_capitals_without_accents_and_found_however_typed(): void
+    {
+        $person = $this->worker(['name' => 'Μαΐου  Δοκιμή άλφα']);
+        $this->assertSame('ΜΑΪΟΥ ΔΟΚΙΜΗ ΑΛΦΑ', $person->name);
+
+        $this->actingAs($this->person('admin'))->get('/register?q='.urlencode('δοκιμή'))->assertSee('ΜΑΪΟΥ ΔΟΚΙΜΗ ΑΛΦΑ');
     }
 }

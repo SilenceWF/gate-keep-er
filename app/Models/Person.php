@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -14,6 +15,16 @@ class Person extends Model
     protected $guarded = ['id'];
 
     protected $casts = ['started_on' => 'date', 'left_on' => 'date', 'anonymised_at' => 'datetime'];
+
+    public static function normaliseName(string $name): string
+    {
+        return upper(trim((string) preg_replace('/\s+/u', ' ', $name)));
+    }
+
+    protected function name(): Attribute
+    {
+        return Attribute::set(fn (?string $value) => self::normaliseName((string) $value));
+    }
 
     public function user(): BelongsTo
     {

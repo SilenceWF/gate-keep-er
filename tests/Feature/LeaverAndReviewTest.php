@@ -40,7 +40,7 @@ class LeaverAndReviewTest extends TestCase
 
         $this->travel(6)->years();
         app(Privacy::class)->prune();
-        $this->assertSame('Former person '.$this->worker->id, $this->worker->refresh()->name);
+        $this->assertSame('FORMER PERSON '.$this->worker->id, $this->worker->refresh()->name);
     }
 
     public function test_the_admin_clears_a_leavers_entries_with_a_correction(): void

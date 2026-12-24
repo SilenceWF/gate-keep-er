@@ -57,7 +57,7 @@ class ImportExportTest extends TestCase
         $this->assertSame($before, Person::count());
 
         $this->actingAs($admin)->post('/admin/import/apply', ['token' => $response->viewData('token')])->assertRedirect();
-        $new = Person::where('name', 'Νέο Πρόσωπο')->firstOrFail();
+        $new = Person::where('name', 'ΝΕΟ ΠΡΟΣΩΠΟ')->firstOrFail();
         $this->assertSame('0001234', $new->card_number);
         $this->assertSame('2026-11-10', $new->started_on->toDateString());
         $this->assertSame($this->department('production')->id, $new->department_id);
@@ -65,7 +65,7 @@ class ImportExportTest extends TestCase
         foreach ([$this->item('VPN'), $this->item('Domain Users'), $this->item('Night shift'), $this->door('Server room'), $this->group('Offices'), $this->door('New Gate')] as $key) {
             $this->assertContains($key, $held);
         }
-        $this->assertSame('service', Person::where('name', 'Backup account')->value('kind'));
+        $this->assertSame('service', Person::where('name', 'BACKUP ACCOUNT')->value('kind'));
 
         // A second run finds nothing to add.
         $again = app(RegisterImport::class)->preview($this->file()->getRealPath(), $admin);
@@ -86,7 +86,7 @@ class ImportExportTest extends TestCase
 
         app(RegisterImport::class)->apply($path, $this->person('admin'));
 
-        $person = Person::where('name', 'Gone Person')->firstOrFail();
+        $person = Person::where('name', 'GONE PERSON')->firstOrFail();
         $this->assertSame('2026-02-01', $person->started_on->toDateString());
         $this->assertSame('2026-12-04', $person->left_on->toDateString());
         $this->assertNull($person->card_number);
