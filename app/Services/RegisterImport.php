@@ -31,7 +31,7 @@ class RegisterImport
         'lists' => [],                       // column header => list key; default: each list's own name
         'flags' => [],                       // column header => {category, item}: "Yes" gives that entry
         'yes' => ['ναι', 'yes'],
-        'empty' => ['', '-', 'όχι', 'no', 'none', 'unlicensed'],
+        'empty' => ['', '-', 'όχι', 'no', 'none', 'unlicensed', 'revoked'],
         'empty_prefixes' => ['δ/α', 'n/a'],
         'door_site' => null,                 // where doors named in the file but unknown are created
         'aliases' => [],                     // a spelling in the file => the name it stands for (typos)
@@ -78,7 +78,7 @@ class RegisterImport
     private function run(string $path, User $by): array
     {
         $config = $this->config();
-        [$header, $rows] = $this->table($path, $config);
+        [$header, $rows, $raw] = $this->table($path, $config);
         $report = ['people_new' => 0, 'people_updated' => 0, 'grants' => 0, 'items' => [], 'doors' => [], 'departments' => [], 'skipped' => []];
         $requests = app(Requests::class);
 
@@ -108,13 +108,15 @@ class RegisterImport
             if ($departmentName && ! $person->department_id && $kind === null) {
                 $person->department_id = $this->department($departmentName, $report)->id;
             }
+            // Dates are read unformatted: a real Excel date is shown as month/day, which is not how typed dates are read.
+            $dated = fn (string $field) => $this->date($this->clean($raw[$line - 1][$header[$this->norm((string) $config['columns'][$field])] ?? -1] ?? null, $config));
             $person->fill(array_filter([
                 'kind' => $person->exists ? null : $kind,
                 'username' => $person->username ?: $username,
                 'email' => $person->email ?: $email,
                 'card_number' => $person->card_number ?: $get('card'),
-                'started_on' => $person->started_on ?: $this->date($get('started_on')),
-                'left_on' => $person->left_on ?: $this->date($get('left_on')),
+                'started_on' => $person->started_on ?: $dated('started_on'),
+                'left_on' => $person->left_on ?: $dated('left_on'),
             ]))->save();
 
             $wanted = [];
@@ -147,7 +149,7 @@ class RegisterImport
         return $report;
     }
 
-    /** @return array{0: array<string, int>, 1: array<int, array>} header name => column, and rows by line number */
+    /** @return array{0: array<string, int>, 1: array<int, array>, 2: array<int, array>} header name => column, rows by line number, the sheet unformatted */
     private function table(string $path, array $config): array
     {
         $book = IOFactory::load($path);
@@ -170,7 +172,7 @@ class RegisterImport
                     }
                 }
 
-                return [$header, $rows];
+                return [$header, $rows, $sheet->toArray(null, true, false, false)];
             }
         }
 
@@ -217,8 +219,10 @@ class RegisterImport
             return Date::excelToDateTimeObject((float) $value)->format('Y-m-d');
         }
         foreach (['!d/m/Y', '!Y-m-d', '!d-m-Y'] as $format) {
-            $date = \DateTimeImmutable::createFromFormat($format, substr($value, 0, 10));
-            if ($date) {
+            $text = explode(' ', $value)[0];
+            $date = \DateTimeImmutable::createFromFormat($format, $text);
+            // 31/02 or 11/30 must not roll over into another month.
+            if ($date && (\DateTimeImmutable::getLastErrors()['warning_count'] ?? 0) === 0) {
                 return $date->format('Y-m-d');
             }
         }

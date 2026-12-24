@@ -8,6 +8,7 @@ use App\Services\RegisterImport;
 use App\Support\Settings;
 use Illuminate\Http\UploadedFile;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Shared\Date;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Tests\TestCase;
@@ -70,6 +71,26 @@ class ImportExportTest extends TestCase
         $again = app(RegisterImport::class)->preview($this->file()->getRealPath(), $admin);
         $this->assertSame(0, $again['grants']);
         $this->assertSame(0, $again['people_new']);
+    }
+
+    public function test_real_excel_dates_and_the_word_revoked(): void
+    {
+        $book = new Spreadsheet;
+        $sheet = $book->getActiveSheet();
+        $sheet->fromArray([['Name', 'Card number', 'Doors', 'Registered', 'Left'], ['Gone Person', 'Revoked', 'Revoked', '1/2/2026', '']], null, 'A1', true);
+        // A date cell the way Excel stores it, displayed month first.
+        $sheet->setCellValue('E2', Date::PHPToExcel(new \DateTime('2026-12-04')));
+        $sheet->getStyle('E2')->getNumberFormat()->setFormatCode('mm-dd-yy');
+        $path = tempnam(sys_get_temp_dir(), 'imp');
+        (new Xlsx($book))->save($path);
+
+        app(RegisterImport::class)->apply($path, $this->person('admin'));
+
+        $person = Person::where('name', 'Gone Person')->firstOrFail();
+        $this->assertSame('2026-02-01', $person->started_on->toDateString());
+        $this->assertSame('2026-12-04', $person->left_on->toDateString());
+        $this->assertNull($person->card_number);
+        $this->assertSame(0, $person->grants()->count());
     }
 
     public function test_the_excel_export_opens_and_does_not_run_formulas(): void

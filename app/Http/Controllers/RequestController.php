@@ -25,12 +25,13 @@ class RequestController extends Controller
     public function create(Request $request, Register $register)
     {
         $user = $request->user();
-        $people = Person::current()->orderBy('name')->with('user')
+        $record = $request->boolean('record') && $user->isAdmin();
+        // A correction is also how a leaver's entries are cleared.
+        $people = Person::query()->when(! $record, fn ($q) => $q->current())->whereNull('anonymised_at')->orderBy('name')->with('user')
             ->when(! $user->isAdmin(), fn ($q) => $q->where(fn ($q) => $q->where('user_id', $user->id)->orWhereIn('department_id', $user->managedDepartmentIds())))
             ->get()->filter(fn ($p) => $p->requestableBy($user))->values();
         $person = $request->filled('person') ? $people->firstWhere('id', (int) $request->query('person')) : ($people->count() === 1 ? $people->first() : null);
         abort_if($request->filled('person') && ! $person, 403);
-        $record = $request->boolean('record') && $user->isAdmin();
 
         return view('requests.form', [
             'people' => $people,

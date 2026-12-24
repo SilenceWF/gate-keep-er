@@ -43,6 +43,19 @@ class LeaverAndReviewTest extends TestCase
         $this->assertSame('Former person '.$this->worker->id, $this->worker->refresh()->name);
     }
 
+    public function test_the_admin_clears_a_leavers_entries_with_a_correction(): void
+    {
+        $this->worker->update(['left_on' => today_local()]);
+        $admin = $this->person('admin');
+
+        $this->actingAs($admin)->get("/requests/new?person={$this->worker->id}&record=1")->assertOk();
+        $this->actingAs($admin)->post('/requests', ['person' => $this->worker->id, 'record' => 1, 'reason' => 'Already removed.', 'card_number' => '']);
+
+        $this->assertSame(0, $this->worker->activeGrants()->count());
+        $this->assertNull($this->worker->refresh()->card_number);
+        $this->assertArrayNotHasKey('leaver_access', app(Checks::class)->run());
+    }
+
     public function test_what_is_not_confirmed_at_the_review_goes_to_it(): void
     {
         $reviews = app(Reviews::class);
