@@ -66,6 +66,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/register', [PersonController::class, 'store'])->name('register.store');
         Route::get('/register/{person}/edit', [PersonController::class, 'edit'])->name('register.edit');
         Route::put('/register/{person}', [PersonController::class, 'update'])->name('register.update');
+        Route::post('/register/{person}/merge', [PersonController::class, 'merge'])->name('register.merge');
         Route::post('/register/{person}/leave', [PersonController::class, 'leave'])->name('register.leave');
         Route::post('/register/{person}/return', [PersonController::class, 'restore'])->name('register.restore');
     });

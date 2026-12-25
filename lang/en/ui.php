@@ -297,4 +297,11 @@ return [
             'done' => 'Done',
         ],
     ],
+    'merge' => [
+        'title' => 'Merge a duplicate',
+        'lead' => 'For the same person entered twice. :name (this entry) stays. The other one gives it its history and any missing details, and is then deleted.',
+        'other' => 'The duplicate to delete', 'button' => 'Merge', 'confirm' => 'Merge and delete the chosen entry? This cannot be undone.',
+        'done' => 'Merged.', 'same' => 'That is this same entry.', 'two_accounts' => 'Both have a sign-in account, so they cannot be merged.',
+        'two_cards' => 'They have different card numbers. Empty the wrong one first.',
+    ],
 ];

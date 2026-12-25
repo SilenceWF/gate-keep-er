@@ -86,4 +86,23 @@
         </details>
     @endif
 @endif
+
+@if ($me->isAdmin() && $others->isNotEmpty())
+    <details class="card mt-4" @if ($errors->has('merge')) open @endif>
+        <summary class="cursor-pointer text-lg font-bold">{{ __('ui.merge.title') }}</summary>
+        <p class="mt-2 text-muted">{{ __('ui.merge.lead', ['name' => $person->name]) }}</p>
+        <form method="POST" action="{{ route('register.merge', $person) }}" class="mt-3 flex flex-wrap items-end gap-3" onsubmit="return confirm(@js(__('ui.merge.confirm')))">
+            @csrf
+            <label class="min-w-60 flex-1"><span class="label">{{ __('ui.merge.other') }}</span>
+                <select name="other" class="field" required>
+                    <option value="">{{ __('ui.request.choose_person') }}</option>
+                    @foreach ($others as $o)
+                        <option value="{{ $o->id }}">{{ implode(' · ', array_filter([$o->name, $o->department?->label(), $o->username, $o->card_number, $o->left_on ? __('ui.person.left_on', ['date' => local_date($o->left_on)]) : null])) }}</option>
+                    @endforeach
+                </select>
+            </label>
+            <button class="btn-danger">{{ __('ui.merge.button') }}</button>
+        </form>
+    </details>
+@endif
 @endsection
