@@ -96,6 +96,26 @@ return [
         'leaver_filed' => 'Recorded. IT has the list of what to remove.',
         'restore' => 'Not left after all',
     ],
+    // What an entry of the audit trail says on a person's page (App\Support\PersonHistory).
+    'history' => [
+        'created' => 'Added to the register',
+        'updated' => 'Details changed: :fields',
+        'left' => 'Recorded as leaving on :date',
+        'returned' => 'Back in the register: not left after all',
+        'printed' => 'PDF of the access downloaded',
+        'merged' => 'Merged with a second entry of the same person',
+        'merged_filled' => 'Merged with a second entry of the same person, which added: :fields',
+        'changed' => [
+            'access' => 'Access changed, after request',
+            'leaver' => 'Access removed because of leaving, after request',
+            'review' => 'Access removed by a review, after request',
+            'record' => 'Register corrected, with entry',
+        ],
+        'review' => ['person_reviewed' => 'Access reviewed. Confirmed: :kept, to be removed: :removed'],
+        'given' => 'Given:',
+        'removed' => 'Removed:',
+        'fields' => ['email' => 'Email', 'department' => 'Department', 'account' => 'Sign-in account', 'left_on' => 'Leaving date'],
+    ],
     'request' => [
         'new' => 'Request access',
         'none' => 'No requests.',

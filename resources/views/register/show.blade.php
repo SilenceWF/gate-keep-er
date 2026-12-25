@@ -63,8 +63,14 @@
         <h2 class="text-xl">{{ __('ui.person.log') }}</h2>
         <table class="table-clean mt-2"><tbody>
             @foreach ($log as $entry)
-                <tr><td class="whitespace-nowrap tabular-nums">{{ local_dt($entry->created_at) }}</td><td>{{ $entry->actor?->name }}</td><td><code class="rounded bg-soft px-1.5 py-0.5 text-xs font-bold">{{ $entry->action }}</code></td>
-                    <td class="text-xs text-muted [overflow-wrap:anywhere]">{{ $entry->metadata ? json_encode($entry->metadata, JSON_UNESCAPED_UNICODE) : '' }}</td></tr>
+                @php($said = \App\Support\PersonHistory::describe($entry))
+                <tr><td class="whitespace-nowrap align-top tabular-nums">{{ local_dt($entry->created_at) }}</td>
+                    <td class="min-w-56 [overflow-wrap:anywhere]">
+                        {{ $said['text'] }}@if ($said['request']) <a class="underline" href="{{ route('requests.show', $said['request']) }}">GK-{{ str_pad((string) $said['request'], 4, '0', STR_PAD_LEFT) }}</a>@endif
+                        @if ($said['given'])<div class="text-sm"><span class="text-muted">{{ __('ui.history.given') }}</span> {{ implode(', ', $said['given']) }}</div>@endif
+                        @if ($said['removed'])<div class="text-sm"><span class="text-muted">{{ __('ui.history.removed') }}</span> {{ implode(', ', $said['removed']) }}</div>@endif
+                    </td>
+                    <td class="align-top text-muted">{{ $entry->actor?->name }}</td></tr>
             @endforeach
         </tbody></table>
     </section>
