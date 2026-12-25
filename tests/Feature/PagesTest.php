@@ -51,6 +51,12 @@ class PagesTest extends TestCase
         $this->actingAs($this->person('admin'))->get('/me/data')->assertOk();
     }
 
+    /** The guest layout is dark, so text belongs on a card. Straight on the backdrop it cannot be read in the light theme. */
+    public function test_the_privacy_page_is_readable(): void
+    {
+        $this->get('/privacy')->assertOk()->assertSeeInOrder(['<div class="card', '<h1', __('ui.privacy.title')], false);
+    }
+
     public function test_people_see_their_own_and_managers_their_team(): void
     {
         [$worker, $request] = $this->fill();
